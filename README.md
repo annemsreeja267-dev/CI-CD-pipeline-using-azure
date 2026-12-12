@@ -4,7 +4,7 @@ A Dockerized Nginx web app with an Azure Pipelines workflow. Pull requests build
 
 ## Overview
 
-The sample app serves a small HTML page. Azure Pipelines builds the Docker image, starts it for an HTTP smoke check, and publishes the build-ID-tagged image to ACR. The deploy stage updates an App Service Linux web app and confirms it returns the expected page.
+The sample app serves an Azure CI/CD project landing page. Azure Pipelines builds the Docker image, starts it for an HTTP smoke check, and publishes the build-ID-tagged image to ACR. The deploy stage updates an App Service Linux web app and confirms it returns the expected page.
 
 ## Architecture
 
@@ -36,7 +36,8 @@ GitHub pull request or push to main
 .
 ├── azure-pipelines.yml   # Build, ACR push, App Service deploy, smoke checks
 ├── Dockerfile            # Nginx container image
-├── index.html            # Website page and repository links
+├── index.html            # Azure pipeline project page
+├── serve-local.js        # Local preview on port 8081
 └── README.md             # Setup and monitoring guide
 ~~~
 
@@ -49,20 +50,34 @@ GitHub pull request or push to main
 - Nginx Alpine
 - HTML
 
-## Run locally with Docker
+## Run locally
+
+Choose one preview method at a time because both use host port 8081.
+
+### Docker container
 
 Install and start Docker Desktop or Docker Engine. From the repository folder, run:
 
 ~~~powershell
 docker build -t ci-cd-webapp .
-docker run -d --name ci-cd-webapp-local -p 8080:80 ci-cd-webapp
+docker run -d --name ci-cd-webapp-local -p 8081:80 ci-cd-webapp
 ~~~
 
-Open http://localhost:8080. Stop and remove the container with:
+Open [http://localhost:8081](http://localhost:8081). This maps host port 8081 to Nginx's container port 80. Stop and remove the container with:
 
 ~~~powershell
 docker rm -f ci-cd-webapp-local
 ~~~
+
+### Node.js preview
+
+This serves the same project page without Docker. From PowerShell in the repository folder, run:
+
+~~~powershell
+node .\serve-local.js
+~~~
+
+Open [http://localhost:8081](http://localhost:8081) and keep the terminal open while using the preview.
 
 ## Azure resource setup
 
